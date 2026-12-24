@@ -116,9 +116,9 @@ The **Remaining only** control on Today/Scheduled focuses the selected day on un
 
 ## Publishing
 
-The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` on every pull request and push to `main`: server tests, dependency audit, a container build, Playwright browser journeys, and iOS unit tests.
+The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` on every pull request and push to `main`: server tests, dependency audit, a container build, Playwright browser journeys, and iOS unit tests. Pull requests skip the iOS tests when no changed file can affect the app (only `server/`, `docs/`, `.claude/` or top-level `*.md` files changed); every run on `main` still runs them.
 
-A push to `main` releases everything: the server is deployed and the iOS app is uploaded to TestFlight as an App Store-eligible build, ready to select for review in App Store Connect. Manual Release runs on `main` verify, then release what their `server` and `ios` checkboxes select (both default to true). Server deployment uses the shared release-tools workflow: it publishes an exact-commit image to GHCR, refuses on live configuration drift, backs up the database, retains a rollback image, and replaces only the `daily` service. It never updates runtime credentials, starts dependencies, migrates legacy JSON, creates databases, or prunes shared images. See [`docs/server-release.md`](docs/server-release.md).
+A push to `main` releases everything: the server is deployed and the iOS app is uploaded to TestFlight as an App Store-eligible build, ready to select for review in App Store Connect. Manual Release runs on `main` verify, then release what their `server` and `ios` checkboxes select (both default to true). Server deployment uses the shared release-tools workflow: it publishes an exact-commit image to GHCR, refuses on live configuration drift, retains a rollback image, and replaces only the `daily` service. It never updates runtime credentials, starts dependencies, migrates legacy JSON, creates databases, or prunes shared images. See [`docs/server-release.md`](docs/server-release.md).
 
 Native distribution signs with the pinned existing provisioning profiles through the shared release-tools iOS actions and uploads to TestFlight (`testflight.yml`) after verify, including the iOS tests, passes. The manual App Store workflow (`app-store.yml`) can separately upload source-controlled App Store listing metadata and deterministic screenshots. See [`docs/app-store-production.md`](docs/app-store-production.md).
 
@@ -131,11 +131,6 @@ Existing repository secrets for optional delivery:
 - Apple delivery: `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY`, `IOS_DIST_CERT_P12`, `IOS_DIST_CERT_PASSWORD`, `KEYCHAIN_PASSWORD`.
 
 Server runtime configuration must already be present and match the running service. Routine deployment does not copy GitHub runtime secrets to the host or rewrite `~/deploy/.env`.
-
-Backup repository variables:
-
-- `DAILY_DB_BACKUP_S3_BUCKET` names the private S3 bucket used by the production backup and restore workflows.
-- `DAILY_DB_BACKUP_MAX_AGE_HOURS` controls the freshness check and defaults to 26 hours.
 
 Before the first upload, create the Ritual Cue app record in App Store Connect for bundle ID `com.jimgreco.dailychecklist`. The workflow can register the bundle ID and provisioning profile, but Apple does not expose app-record creation through the same provisioning API.
 

@@ -1,6 +1,6 @@
 # Production App Store Release
 
-The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` (server tests, dependency audit, container build, Playwright browser journeys, iOS unit tests) on pull requests and pushes to `main`. Main pushes then deploy the server and run the guarded iOS TestFlight path using existing signing assets. The uploaded build is App Store-eligible (`buildAudience` in `.github/scripts/release-policy.json`): it is distributed only to the approved internal TestFlight group and can be selected for App Store review. Submitting for review stays manual.
+The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` (server tests, dependency audit, container build, Playwright browser journeys, iOS unit tests) on pull requests and pushes to `main`; pull requests that cannot affect the app skip the iOS tests. Main pushes then deploy the server and run the guarded iOS TestFlight path using existing signing assets. The uploaded build is App Store-eligible (`buildAudience` in `.github/scripts/release-policy.json`): it is distributed only to the approved internal TestFlight group and can be selected for App Store review. Submitting for review stays manual.
 
 A manual Release run on `main` verifies, then releases what its checkboxes select:
 
