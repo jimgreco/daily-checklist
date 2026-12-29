@@ -42,12 +42,6 @@
   let renderedEditorModal = null;
   const delayDailyMessage = "Daily items already appear tomorrow. Delay is only for items scheduled a few times a week.";
   const bringForwardDailyMessage = "Daily items already appear today. Bring forward is only for items scheduled a few times a week.";
-  const templates = [
-    { id: "morning", title: "Morning", groupName: "Morning Routine", items: ["Medication", "Vitamins", "Review today"] },
-    { id: "evening", title: "Evening", groupName: "Evening Routine", items: ["Tidy up", "Prepare tomorrow", "Skincare"] },
-    { id: "pet-care", title: "Pet care", groupName: "Pet Care", items: ["Food", "Fresh water", "Medication"] },
-    { id: "household", title: "Household", groupName: "Household", items: ["Dishes", "Trash", "Quick reset"] },
-  ];
 
   localStorage.setItem(STORAGE.device, state.deviceID);
 
@@ -73,7 +67,6 @@
       copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><rect x="4" y="4" width="12" height="12" rx="2"/>',
       folderClosed: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>',
       folderOpen: '<path d="M3 18.5V7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v1"/><path d="M4.2 19h13.9a2 2 0 0 0 1.9-1.4l1.3-4.1A1.2 1.2 0 0 0 20.1 12H8.6a2 2 0 0 0-1.9 1.4z"/>',
-      minus: '<path d="M5 12h14"/>',
       pause: '<circle cx="12" cy="12" r="9"/><path d="M10 8v8"/><path d="M14 8v8"/>',
       pencil: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14 7 3 3"/>',
       play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
@@ -82,7 +75,6 @@
       skip: '<path d="m5 5 7 7-7 7"/><path d="M19 5v14"/>',
       startToday: '<path d="M17 17 7 7"/><path d="M15 7H7v8"/>',
       startTomorrow: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>',
-      trash: '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 14h10l1-14"/><path d="M9 7V4h6v3"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
       xCircle: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
       chart: '<path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19V3"/>'
@@ -2432,60 +2424,6 @@
       changedFields: ["isCollapsed"],
       group: { isCollapsed: group.isCollapsed }
     }));
-  }
-
-  function applyTemplate(templateID) {
-    const template = templates.find((candidate) => candidate.id === templateID);
-    if (!template) return;
-    let group = state.groups.find((candidate) => candidate.name.toLowerCase() === template.groupName.toLowerCase());
-    if (!group) {
-      group = { id: crypto.randomUUID(), name: template.groupName, sortOrder: state.groups.length, isCollapsed: false, pauseWindows: [] };
-      state.groups.push(group);
-      state.pending.push(mutation("groupUpsert", {
-        groupID: group.id,
-        changedFields: ["name", "sortOrder", "isCollapsed", "pauseWindows"],
-        group: { name: group.name, sortOrder: group.sortOrder, isCollapsed: group.isCollapsed, pauseWindows: group.pauseWindows }
-      }));
-    }
-    const firstOrder = state.items.filter((item) => item.groupID === group.id).length;
-    for (const [index, title] of template.items.entries()) {
-    const item = {
-        id: crypto.randomUUID(),
-        title,
-        notes: "",
-        schedule: "everyDay",
-        customWeekdays: [],
-        recurrence: null,
-        reminderMinutes: null,
-        followUpPolicy: null,
-        quantity: 1,
-        completedDates: [],
-        completionCounts: {},
-        skippedDates: [],
-        openDates: [],
-        createdAt: new Date().toISOString(),
-        startDate: null,
-        endedAt: null,
-        groupID: group.id,
-        sortOrder: firstOrder + index,
-        pauseWindows: [],
-        scheduleRevision: 0,
-        missedBehavior: "markMissed",
-        carryoverStartDate: null,
-        carryoverResolvedThroughDate: null,
-        occurrences: {},
-      };
-      state.items.push(item);
-      state.pending.push(mutation("upsert", {
-        itemID: item.id,
-        changedFields: ["title","notes","schedule","customWeekdays","recurrence","reminderMinutes","followUpPolicy","quantity","skippedDates","openDates","createdAt","startDate","endedAt","groupID","sortOrder","pauseWindows","scheduleRevision","missedBehavior","carryoverStartDate","carryoverResolvedThroughDate"],
-        item
-      }));
-    }
-    state.modal = null;
-    persistData();
-    render();
-    void sync();
   }
 
   function permanentlyDeleteItem(itemID) {

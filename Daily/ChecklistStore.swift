@@ -128,7 +128,6 @@ struct CarryoverEntry: Identifiable, Equatable {
     var oldestScheduledDateKey: String { scheduledDateKeys[0] }
     var latestScheduledDateKey: String { scheduledDateKeys[scheduledDateKeys.count - 1] }
     var latestOccurrenceID: String { occurrences[occurrences.count - 1].id }
-    var latestScheduleRevision: Int { occurrences[occurrences.count - 1].scheduleRevision }
     var outstandingOccurrenceCount: Int { occurrences.count }
     var latestCompletionCount: Int {
         if let count = occurrences.last?.state?.completionCount {
@@ -640,10 +639,6 @@ final class ChecklistStore: ObservableObject {
                 && !$0.isSkipped(on: selectedDate)
                 && !isPaused($0, on: selectedDate)
         }
-    }
-
-    var completedItems: [ChecklistItem] {
-        visibleItems.filter { $0.isComplete(on: selectedDate) }
     }
 
     var skippedItems: [ChecklistItem] {
