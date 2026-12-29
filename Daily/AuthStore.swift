@@ -14,7 +14,6 @@ final class AuthStore: ObservableObject, ChecklistSessionProvider {
     private var refreshTask: Task<AuthResponse, Error>?
     private(set) var sessionGeneration = UUID()
 
-    var isAuthenticated: Bool { user != nil && (accessToken != nil || refreshToken != nil) }
     var accessToken: String? { KeychainStore.read("accessToken") }
     private var refreshToken: String? { KeychainStore.read("refreshToken") }
 

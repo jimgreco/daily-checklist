@@ -154,7 +154,7 @@ body:has(.auth-shell) .app-site-nav { display: flex; }
   margin: 0 auto;
   padding: calc(var(--safe-top) + 48px) 24px calc(var(--safe-bottom) + 124px);
 }
-.topline, .date-nav, .section-head, .group-head, .task-main, .modal-actions { display: flex; align-items: center; }
+.topline, .date-nav, .section-head, .group-head, .modal-actions { display: flex; align-items: center; }
 .topline { justify-content: space-between; gap: 24px; }
 .topline > div:first-child { min-width: 0; }
 .eyebrow {
@@ -550,9 +550,6 @@ h1 {
 .account-card button small { color: var(--muted); font-size: 12px; font-weight: 640; }
 .account-card button.danger { background: var(--danger-soft); color: var(--danger); }
 .account-card button.danger small { color: var(--danger); opacity: 0.72; }
-.template-list { display: grid; gap: 10px; }
-.template-option { display: grid; gap: 5px; min-height: 76px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 16px; background: white; color: var(--ink); text-align: left; }
-.template-option span { color: var(--muted); font-size: 13px; line-height: 1.35; }
 
 .history-calendar { display: grid; gap: 11px; margin-bottom: 17px; padding: 15px; border: 1px solid rgba(35, 37, 48, 0.055); border-radius: 20px; background: rgba(255, 255, 255, 0.84); box-shadow: 0 8px 24px rgba(31, 30, 43, 0.025); }
 .history-calendar-title { color: var(--ink); font-size: 16px; font-weight: 820; }
