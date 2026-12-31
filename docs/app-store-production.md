@@ -1,11 +1,11 @@
 # Production App Store Release
 
-The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` (server tests, dependency audit, container build, Playwright browser journeys, iOS unit tests) on pull requests and pushes to `main`; pull requests that cannot affect the app skip the iOS tests. Main pushes then deploy the server and run the guarded iOS TestFlight path using existing signing assets. The uploaded build is App Store-eligible (`buildAudience` in `.github/scripts/release-policy.json`): it is distributed only to the approved internal TestFlight group and can be selected for App Store review. Submitting for review stays manual.
+The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` (server tests, dependency audit, container build, Playwright browser journeys, iOS unit tests) on pull requests and pushes to `main`; the iOS tests run only on pull requests that can affect the app, never on `main`. Main pushes then deploy the server and run the guarded iOS TestFlight path using existing signing assets. The uploaded build is App Store-eligible (`buildAudience` in `.github/scripts/release-policy.json`): it is distributed only to the approved internal TestFlight group and can be selected for App Store review. Submitting for review stays manual.
 
 A manual Release run on `main` verifies, then releases what its checkboxes select:
 
 - `server` (default true): deploy the server without a push, for example to redeploy an exact SHA with existing pinned SSH trust. This replaces only the existing `daily` service and preserves its effective runtime configuration. See [isolated server release](server-release.md).
-- `ios` (default true): validate the pinned existing profiles without changing Apple resources, archive the app, and upload an App Store-eligible build to TestFlight for the approved internal group (iOS tests run first in verify). See [existing-assets-only release](native-testflight-existing-assets.md). A successful upload does not mean an App Store release or device acceptance.
+- `ios` (default true): validate the pinned existing profiles without changing Apple resources, archive the app, and upload an App Store-eligible build to TestFlight for the approved internal group (the iOS tests ran in the pull request's verify). See [existing-assets-only release](native-testflight-existing-assets.md). A successful upload does not mean an App Store release or device acceptance.
 
 App Store listing, screenshot and review submission are in the separate manual-only App Store workflow (`.github/workflows/app-store.yml`). For a release-candidate build, set these inputs there:
 

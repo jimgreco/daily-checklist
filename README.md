@@ -116,11 +116,11 @@ The **Remaining only** control on Today/Scheduled focuses the selected day on un
 
 ## Publishing
 
-The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` on every pull request and push to `main`: server tests, dependency audit, a container build, Playwright browser journeys, and iOS unit tests. Pull requests skip the iOS tests when no changed file can affect the app (only `server/`, `docs/`, `.claude/` or top-level `*.md` files changed); every run on `main` still runs them.
+The Release workflow (`.github/workflows/release.yml`) runs `verify.yml` on every pull request and push to `main`: server tests, dependency audit, a container build, Playwright browser journeys, and iOS unit tests. The iOS tests run only on pull requests, and are skipped there when no changed file can affect the app (only `server/`, `docs/`, `.claude/` or top-level `*.md` files changed); runs on `main` skip them, because they passed in the pull request.
 
 A push to `main` releases everything: the server is deployed and the iOS app is uploaded to TestFlight as an App Store-eligible build, ready to select for review in App Store Connect. Manual Release runs on `main` verify, then release what their `server` and `ios` checkboxes select (both default to true). Server deployment uses the shared release-tools workflow: it publishes an exact-commit image to GHCR, refuses on live configuration drift, retains a rollback image, and replaces only the `daily` service. It never updates runtime credentials, starts dependencies, migrates legacy JSON, creates databases, or prunes shared images. See [`docs/server-release.md`](docs/server-release.md).
 
-Native distribution signs with the pinned existing provisioning profiles through the shared release-tools iOS actions and uploads to TestFlight (`testflight.yml`) after verify, including the iOS tests, passes. The manual App Store workflow (`app-store.yml`) can separately upload source-controlled App Store listing metadata and deterministic screenshots. See [`docs/app-store-production.md`](docs/app-store-production.md).
+Native distribution signs with the pinned existing provisioning profiles through the shared release-tools iOS actions and uploads to TestFlight (`testflight.yml`) after verify passes (the iOS tests ran in the pull request). The manual App Store workflow (`app-store.yml`) can separately upload source-controlled App Store listing metadata and deterministic screenshots. See [`docs/app-store-production.md`](docs/app-store-production.md).
 
 Production database protection is the shared nightly off-server backup (with an hourly freshness check) plus daily EBS snapshots. See [`docs/database-backups.md`](docs/database-backups.md) for schedules, alerts, inspection, and recovery steps.
 
