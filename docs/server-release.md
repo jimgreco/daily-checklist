@@ -1,6 +1,6 @@
 # Isolated Ritual Cue server release
 
-Every push to `main` validates and then releases the server; a manual Release run on `main` with the `server` checkbox does the same for the dispatched commit. The `server` job in `.github/workflows/release.yml` (after `verify`) calls the shared reusable workflow `jimgreco/release-tools/.github/workflows/server-release.yml`, pinned by commit (`bfd9d14bb12907b74bceaa28b7c0382fb3549ea6`, also passed as `tools_ref`). The release manifest is `.github/release/server.json`; its format and the full procedure are documented in release-tools' `server/README.md`. App Store listing assets remain manual choices. Do not use `POST /api/monitor/sync` as a read-only smoke test: it performs a synthetic database mutation.
+Every push to `main` validates and then releases the server; a manual Release run on `main` with the `server` checkbox does the same for the dispatched commit. The `server` job in `.github/workflows/release.yml` (after `verify`) calls the shared reusable workflow `jimgreco/release-tools/.github/workflows/server-release.yml`, pinned by commit (`17c094978c588c82c4cf2340d6e5477ea000ee7b`, also passed as `tools_ref`). The release manifest is `.github/release/server.json`; its format and the full procedure are documented in release-tools' `server/README.md`. App Store listing assets remain manual choices. Do not use `POST /api/monitor/sync` as a read-only smoke test: it performs a synthetic database mutation.
 
 What a release does:
 
